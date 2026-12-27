@@ -40,6 +40,11 @@ heavy_attack={
 "events": [Object(InputEventKey,"physical_keycode":75)]
 }
 
+fast_fall={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+
 [physics]
 2d/default_gravity=1500.0
 
