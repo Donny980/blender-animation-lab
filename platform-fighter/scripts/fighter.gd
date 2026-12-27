@@ -17,12 +17,16 @@ const COYOTE_TIME := 0.11
 const JUMP_BUFFER_TIME := 0.13
 const DASH_SPEED := 900.0
 const DASH_TIME := 0.14
+const DASH_INVULNERABLE_TIME := 0.095
 const DASH_COOLDOWN := 0.55
 const MAX_AIR_JUMPS := 1
 const LIGHT_COOLDOWN := 0.30
 const HEAVY_COOLDOWN := 0.62
 const LIGHT_ACTIVE_TIME := 0.12
 const HEAVY_ACTIVE_TIME := 0.18
+const BLOCK_SPEED_MULTIPLIER := 0.42
+const BLOCK_DAMAGE_MULTIPLIER := 0.25
+const BLOCK_KNOCKBACK_MULTIPLIER := 0.32
 
 var facing := 1
 var air_jumps_left := MAX_AIR_JUMPS
@@ -106,6 +110,9 @@ func _read_buffered_jump() -> void:
 		velocity.y = JUMP_VELOCITY * 0.88
 		jump_buffer_timer = 0.0
 
+func _is_blocking() -> bool:
+	return Input.is_action_pressed("block") and is_on_floor() and dash_timer <= 0.0 and attack_timer <= 0.0 and hitstun <= 0.0
+
 func _update_movement(delta: float) -> void:
 	if dash_timer > 0.0:
 		velocity.y = 0.0
@@ -116,7 +123,10 @@ func _update_movement(delta: float) -> void:
 	if absf(direction) > 0.01 and hitstun <= 0.0:
 		facing = 1 if direction > 0.0 else -1
 		var acceleration := GROUND_ACCEL if is_on_floor() else AIR_ACCEL
-		velocity.x = move_toward(velocity.x, direction * RUN_SPEED, acceleration * delta)
+		var target_speed := direction * RUN_SPEED
+		if _is_blocking():
+			target_speed *= BLOCK_SPEED_MULTIPLIER
+		velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
 	else:
 		var friction := GROUND_FRICTION if is_on_floor() else AIR_FRICTION
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
@@ -133,10 +143,11 @@ func _update_movement(delta: float) -> void:
 		if is_on_floor() or air_dash_available:
 			_start_dash()
 
-	if Input.is_action_just_pressed("attack"):
-		_start_attack(false)
-	elif Input.is_action_just_pressed("heavy_attack"):
-		_start_attack(true)
+	if not _is_blocking():
+		if Input.is_action_just_pressed("attack"):
+			_start_attack(false)
+		elif Input.is_action_just_pressed("heavy_attack"):
+			_start_attack(true)
 
 func _dash_direction() -> float:
 	var direction := Input.get_axis("move_left", "move_right")
@@ -164,10 +175,11 @@ func _start_attack(heavy: bool) -> void:
 	attack_area.position = Vector2(facing * (48.0 if heavy else 40.0), -26.0)
 	attack_area.monitoring = true
 
-func _update_attack(_delta: float) -> void:
+func _update_attack(delta: float) -> void:
 	if attack_timer <= 0.0:
+		attack_area.monitoring = false
 		return
-	attack_timer = maxf(0.0, attack_timer - get_physics_process_delta_time())
+	attack_timer = maxf(0.0, attack_timer - delta)
 	if not attack_has_hit:
 		for body in attack_area.get_overlapping_bodies():
 			if body == self or not body.has_method("take_hit"):
@@ -180,14 +192,24 @@ func _update_attack(_delta: float) -> void:
 		attack_area.monitoring = false
 
 func take_hit(base_knockback: Vector2, added_damage: float) -> void:
-	damage_percent += added_damage
-	var launch_scale := 1.0 + damage_percent / 100.0
-	velocity = base_knockback * launch_scale
-	hitstun = 0.18
+	# A well-timed dash avoids the hit; holding block reduces damage and launch.
+	if dash_timer > DASH_TIME - DASH_INVULNERABLE_TIME:
+		return
+	if _is_blocking():
+		damage_percent += added_damage * BLOCK_DAMAGE_MULTIPLIER
+		velocity = base_knockback * BLOCK_KNOCKBACK_MULTIPLIER
+		hitstun = 0.07
+	else:
+		damage_percent += added_damage
+		var launch_scale := 1.0 + damage_percent / 100.0
+		velocity = base_knockback * launch_scale
+		hitstun = 0.18
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(-15, -35), Vector2(30, 48)), Color("#354b80"))
 	draw_circle(Vector2(0, -48), 17.0, Color("#e9b98e"))
 	draw_line(Vector2(0, -47), Vector2(facing * 11, -47), Color("#24202a"), 3.0)
+	if _is_blocking():
+		draw_arc(Vector2(0, -28), 39.0, -1.3, 1.3, 20, Color("#8ce6ff"), 5.0)
 	if attack_timer > 0.0:
 		draw_arc(Vector2(facing * 42.0, -28.0), 30.0, -1.0, 1.0, 16, Color("#fff0a6"), 5.0)
