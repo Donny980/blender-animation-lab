@@ -1,0 +1,18 @@
+# Blender backups and generated output
+*.blend1
+*.blend2
+*.blend@
+*.tmp
+*.log
+renders/
+output/
+cache/
+__pycache__/
+*.py[cod]
+
+# Local environment and secrets
+.env
+.venv/
+venv/
+.DS_Store
+Thumbs.db
