@@ -31,3 +31,8 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 
 ## Open
 Open the `platform-fighter/` folder in Godot 4.
+
+## Target platforms
+- Mobile-first release target: iOS and Android.
+- Planned console targets: Xbox Series X|S and PlayStation 5.
+- Shared Godot 4 project with touchscreen and gamepad input.
