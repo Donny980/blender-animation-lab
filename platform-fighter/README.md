@@ -2,22 +2,32 @@
 
 A 2D anime-inspired platform fighter prototype built with Godot 4.
 
-## Current foundation
-- Side-view 2D arena with floating platforms
-- Player movement and directional control
-- Ground jump and one air jump
-- Dash
-- Starter attack input hook
-- Damage percentage and knockback receiver for future combat testing
+## Mechanics foundation
+- Responsive ground acceleration, braking and air steering
+- Coyote-time jumps and buffered jump input
+- Variable jump height and one air jump
+- Fast-fall
+- Ground dash and one air dash before landing, with cooldown
+- Light and heavy attacks with separate active windows, damage and launch force
+- Damage percentage and knockback receiver
+- Training arena and reactive practice dummy
+- Mobile touch overlay for movement, jump, dash, light and heavy attacks
 
-## Controls
+## Keyboard controls
 - A / Left Arrow: move left
 - D / Right Arrow: move right
-- Space: jump / double-jump
+- Space: jump / double-jump (release early for a shorter jump)
+- S: fast-fall
 - Shift: dash
-- J: attack
+- J: light attack
+- K: heavy attack
 
-The current fighter is a placeholder drawn with simple shapes. It will be replaced by illustrated character art and hybrid skeletal/frame-by-frame animation as the project develops.
+## Next mechanics milestones
+- Directional attacks and aerial variants
+- Reliable hitbox/hurtbox timing and attack recovery
+- Hitstun, landing lag and combo scaling
+- Dodge, block, parry and recovery options
+- Stocks, knockout boundaries and respawn loop
 
 ## Open
 Open the `platform-fighter/` folder in Godot 4.
