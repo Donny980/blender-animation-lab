@@ -17,11 +17,11 @@ window/stretch/mode="canvas_items"
 
 move_left={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventJoypadMotion,"axis":0,"axis_value":-1.0)]
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194311), Object(InputEventJoypadMotion,"axis":0,"axis_value":-1.0)]
 }
 move_right={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventJoypadMotion,"axis":0,"axis_value":1.0)]
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194313), Object(InputEventJoypadMotion,"axis":0,"axis_value":1.0)]
 }
 jump={
 "deadzone": 0.5,
@@ -42,7 +42,7 @@ heavy_attack={
 
 block={
 "deadzone": 0.5,
-"events": [Object(InputEventJoypadButton,"button_index":5)]
+"events": [Object(InputEventKey,"physical_keycode":76), Object(InputEventJoypadButton,"button_index":5)]
 }
 
 fast_fall={
