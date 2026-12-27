@@ -21,7 +21,8 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 - D / Right Arrow: move right
 - Space: jump / double-jump (release early for a shorter jump)
 - S: fast-fall
-- Shift: dash
+- Shift: dash / dodge
+- L: block
 - J: light attack
 - K: heavy attack
 
