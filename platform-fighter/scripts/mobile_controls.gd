@@ -12,6 +12,7 @@ var _touches: Dictionary = {}
 var _move_finger := -1
 var _move_origin := Vector2.ZERO
 var _move_direction := 0
+var _pressed_actions: Dictionary = {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,6 +42,7 @@ func _begin_touch(index: int, point: Vector2) -> void:
 		var action := _button_at(point, screen)
 		if action != "":
 			_touches[index] = action
+			_pressed_actions[action] = int(_pressed_actions.get(action, 0)) + 1
 			Input.action_press(action)
 
 func _update_touch(index: int, point: Vector2) -> void:
@@ -55,7 +57,12 @@ func _end_touch(index: int) -> void:
 		_move_finger = -1
 		_set_move_direction(0)
 	elif action != "":
-		Input.action_release(action)
+		var remaining := int(_pressed_actions.get(action, 1)) - 1
+		if remaining <= 0:
+			_pressed_actions.erase(action)
+			Input.action_release(action)
+		else:
+			_pressed_actions[action] = remaining
 	_touches.erase(index)
 	queue_redraw()
 
@@ -86,6 +93,9 @@ func _button_at(point: Vector2, screen: Vector2) -> String:
 	var jump_center := Vector2(screen.x * 0.73, screen.y * 0.69)
 	var dash_center := Vector2(screen.x * 0.69, screen.y * 0.88)
 	var attack_center := Vector2(screen.x * 0.89, screen.y * 0.79)
+	var heavy_center := Vector2(screen.x * 0.88, screen.y * 0.57)
+	if point.distance_to(heavy_center) < 48.0:
+		return "heavy_attack"
 	if point.distance_to(attack_center) < 60.0:
 		return "attack"
 	if point.distance_to(jump_center) < 50.0:
@@ -103,7 +113,8 @@ func _draw() -> void:
 	_draw_button(left_center, 76.0, "◀  ▶", Color(0.35, 0.55, 0.9, 0.20))
 	_draw_button(Vector2(screen.x * 0.73, screen.y * 0.69), 48.0, "JUMP", Color(0.3, 0.75, 0.55, 0.28))
 	_draw_button(Vector2(screen.x * 0.69, screen.y * 0.88), 44.0, "DASH", Color(0.55, 0.55, 0.8, 0.28))
-	_draw_button(Vector2(screen.x * 0.89, screen.y * 0.79), 58.0, "ATTACK", Color(0.9, 0.35, 0.35, 0.30))
+	_draw_button(Vector2(screen.x * 0.89, screen.y * 0.79), 58.0, "LIGHT", Color(0.9, 0.35, 0.35, 0.30))
+	_draw_button(Vector2(screen.x * 0.88, screen.y * 0.57), 46.0, "HEAVY", Color(0.95, 0.62, 0.25, 0.30))
 
 func _draw_button(center: Vector2, radius: float, label: String, tint: Color) -> void:
 	draw_circle(center, radius, tint)
