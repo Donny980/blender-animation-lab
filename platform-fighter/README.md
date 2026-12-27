@@ -9,9 +9,12 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 - Fast-fall
 - Ground dash and one air dash before landing, with cooldown
 - Light and heavy attacks with separate active windows, damage and launch force
-- Damage percentage and knockback receiver
+- Damage percentage and knockback scaling
+- Hold-to-block defense with reduced movement, damage and knockback
+- Short invulnerability window at the start of a dash
 - Training arena and reactive practice dummy
-- Mobile touch overlay for movement, jump, dash, light and heavy attacks
+- Multitouch mobile overlay for movement, jump, dash, light, heavy and block
+- Initial gamepad mappings for movement, jump, dash, attacks and block
 
 ## Keyboard controls
 - A / Left Arrow: move left
@@ -21,6 +24,20 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 - Shift: dash
 - J: light attack
 - K: heavy attack
+
+## Gamepad controls
+- Left stick: move
+- A: jump
+- B: dash / dodge
+- X: light attack
+- Y: heavy attack
+- Right bumper: block
+- Left bumper: fast-fall
+
+## Mobile controls
+- Left side: touch-and-drag movement
+- Right side: jump, dash, light, heavy and block
+- Supports simultaneous touch inputs
 
 ## Next mechanics milestones
 - Directional attacks and aerial variants
