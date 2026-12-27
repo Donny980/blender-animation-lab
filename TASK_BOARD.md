@@ -4,9 +4,9 @@ Update this file whenever a task is claimed, completed, blocked, or handed off.
 
 | ID | Task | Owner | Status | Files | Notes |
 |---|---|---|---|---|---|
-| A-001 | Establish project collaboration rules and starter structure | ChatGPT | In progress | `PROJECT_RULES.md`, `TASK_BOARD.md`, `README.md` | On `chatgpt-foundation` branch |
-| A-002 | Create procedural rainy-window scene bootstrap | ChatGPT | In progress | `animation/scene_bootstrap.py` | Starter scene; no character model yet |
-| V-001 | Propose visual style/material/lighting module interface | Claude | Unclaimed | `visuals/**` | Wait until Claude is available; do not edit ChatGPT-owned paths |
+| A-001 | Establish project collaboration rules and starter structure | ChatGPT | Complete | `PROJECT_RULES.md`, `TASK_BOARD.md`, `README.md`, `.gitignore`, folder READMEs | Committed on `chatgpt-foundation`; not merged to main |
+| A-002 | Create procedural rainy-window scene bootstrap | ChatGPT | Draft complete; runtime test pending | `animation/scene_bootstrap.py` | Five-second 854×480 environment blockout; Blender has not been run in this session |
+| V-001 | Propose visual style/material/lighting module interface | Claude | Unclaimed | `visuals/**` | Claude should work on a separate `claude-visuals` branch and avoid ChatGPT-owned paths |
 | I-001 | Review and integrate visual module with scene bootstrap | ChatGPT | Blocked | `integration/**` | Starts after V-001 is submitted |
 
 ## Handoff protocol
