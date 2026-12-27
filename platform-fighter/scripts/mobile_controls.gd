@@ -118,6 +118,7 @@ func _draw() -> void:
 	_draw_button(Vector2(screen.x * 0.69, screen.y * 0.88), 44.0, "DASH", Color(0.55, 0.55, 0.8, 0.28))
 	_draw_button(Vector2(screen.x * 0.89, screen.y * 0.79), 58.0, "LIGHT", Color(0.9, 0.35, 0.35, 0.30))
 	_draw_button(Vector2(screen.x * 0.88, screen.y * 0.57), 46.0, "HEAVY", Color(0.95, 0.62, 0.25, 0.30))
+	_draw_button(Vector2(screen.x * 0.70, screen.y * 0.48), 43.0, "BLOCK", Color(0.25, 0.75, 0.95, 0.28))
 
 func _draw_button(center: Vector2, radius: float, label: String, tint: Color) -> void:
 	draw_circle(center, radius, tint)
