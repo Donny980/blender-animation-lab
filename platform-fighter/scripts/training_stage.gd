@@ -1,14 +1,19 @@
 extends Node2D
 
 const FighterScript = preload("res://scripts/fighter.gd")
+const DummyScript = preload("res://scripts/training_dummy.gd")
 
 var fighter: CharacterBody2D
+var dummy: CharacterBody2D
 
 func _ready() -> void:
 	_build_arena()
 	fighter = FighterScript.new()
-	fighter.position = Vector2(260, 470)
+	fighter.position = Vector2(360, 470)
 	add_child(fighter)
+	dummy = DummyScript.new()
+	dummy.position = Vector2(760, 470)
+	add_child(dummy)
 
 func _build_arena() -> void:
 	_add_platform(Vector2(640, 670), Vector2(1280, 100), Color("#25283d"))
@@ -21,13 +26,11 @@ func _add_platform(center: Vector2, size: Vector2, tint: Color) -> void:
 	body.position = center
 	body.collision_layer = 1
 	body.collision_mask = 0
-
 	var collision := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = size
 	collision.shape = rectangle
 	body.add_child(collision)
-
 	var visual := Polygon2D.new()
 	visual.polygon = PackedVector2Array([
 		Vector2(-size.x / 2, -size.y / 2),
