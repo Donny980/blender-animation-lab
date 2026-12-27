@@ -35,6 +35,10 @@ attack={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":74)]
 }
+heavy_attack={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":75)]
+}
 
 [physics]
 2d/default_gravity=1500.0
