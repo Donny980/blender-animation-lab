@@ -86,19 +86,14 @@ func _button_at(point: Vector2, screen: Vector2) -> String:
 	var jump_center := Vector2(screen.x * 0.73, screen.y * 0.69)
 	var dash_center := Vector2(screen.x * 0.69, screen.y * 0.88)
 	var attack_center := Vector2(screen.x * 0.89, screen.y * 0.79)
-	if point.distance_to(attack_center) <  sixty():
+	if point.distance_to(attack_center) < 60.0:
 		return "attack"
-	if point.distance_to(jump_center) <  fifty():
+	if point.distance_to(jump_center) < 50.0:
 		return "jump"
-	if point.distance_to(dash_center) <  fifty():
+	if point.distance_to(dash_center) < 50.0:
 		return "dash"
 	return ""
 
-func sixty() -> float:
-	return 60.0
-
-func fifty() -> float:
-	return 50.0
 
 func _draw() -> void:
 	if not visible:
