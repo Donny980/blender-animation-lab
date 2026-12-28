@@ -90,3 +90,30 @@ Avoid floaty motion, constant bobbing, excessive camera shake, and effects that 
 ## Review boundary for Claude
 
 Review this direction and the existing visual scripts for Godot 4 compatibility, scene-tree assumptions, animation track paths, rendering behavior, mobile performance, and maintainability. Report findings before making broad changes. Preserve existing gameplay/controller systems and the separate visual animation implementations. Do not claim runtime verification unless the project has actually been run in Godot.
+
+
+## First animation pass - timing blueprint
+
+These are starting targets for the first playable fighter, not hard rules. Adjust timing after reviewing the actual character artwork and game feel.
+
+| Clip | Starting duration | Loop | Pose and timing notes |
+|---|---:|---|---|
+| Idle | 0.9-1.2 s | Yes | Small breathing cycle, slight weight shift, occasional secondary motion. Avoid large constant bobbing. |
+| Run | 0.42-0.56 s | Yes | Clear contact, compression, passing, and push-off poses. Keep the torso readable and feet close to the ground plane. |
+| Jump rise | 0.18-0.28 s | No | Brief anticipation/compression, then decisive extension and upward pose. |
+| Fall | 0.25-0.4 s | Yes or held | Distinct falling silhouette; secondary parts trail behind the torso. |
+| Landing | 0.16-0.24 s | No | Fast compression on contact, then controlled recovery. Trigger once per landing event. |
+| Light attack | 0.22-0.34 s | No | Short anticipation, fast active pose, readable follow-through, then recovery. |
+| Heavy attack | 0.38-0.58 s | No | More pronounced anticipation and follow-through, with clear weight and commitment. |
+| Hit reaction | 0.16-0.28 s | No | Sharp directional reaction followed by a return or transition to the gameplay-owned knockback pose. |
+
+For a first animation pass, prioritize clear key poses over a large number of frames. Use eased transitions for anticipation and recovery, but keep the strike and impact visually crisp. Gameplay attack windows and hitboxes must be timed by the combat system, not inferred from sprite poses.
+
+### First-pass review criteria
+
+- Idle and run should remain readable when the character is scaled down for mobile.
+- The run cycle must not look like the character is skating.
+- Jump rise, fall, and landing must transition without a visible pose pop.
+- Attack anticipation must not delay or alter the gameplay attack startup unless the combat design explicitly says so.
+- The active hitbox timing must remain independent of animation playback speed.
+- Repeated animation events must not restart a clip every frame.
