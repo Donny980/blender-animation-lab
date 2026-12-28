@@ -1,69 +1,70 @@
-# Layered Fighter Visual Animation Setup
+# AnimationPlayer-Based Fighter Visuals
 
-The script `scripts/fighter_visual_animation.gd` is a visual-only component for Godot 4. It does not replace the fighter's CharacterBody2D controller, movement, hitboxes, damage, knockback, or input handling.
+This component is an alternative, AnimationPlayer-driven visual layer for Godot 4. It is separate from `fighter_visual_animation.gd`; it does not replace or overwrite that earlier visual driver.
 
 ## Suggested node layout
 
-Attach `FighterVisualAnimation` to `VisualRoot`.
+Attach `FighterAnimationPlayer` to `VisualRoot`.
 
 ```text
-Fighter (CharacterBody2D)  # Keep the existing controller here
+Fighter (CharacterBody2D)
 ├── CollisionShape2D
-├── GroundRay (RayCast2D)
 ├── Shadow (Sprite2D)
-└── VisualRoot (Node2D)   # Attach fighter_visual_animation.gd here
-    └── PoseRoot (Node2D) # Squash/stretch is isolated here
-        ├── BackEffects (Node2D)   # optional
-        ├── BackArm (Sprite2D)
-        ├── Body (Sprite2D)
-        ├── Head (Sprite2D)
-        ├── FrontArm (Sprite2D)
-        └── FrontEffects (Node2D)  # optional
+└── VisualRoot (Node2D)
+    ├── AnimationPlayer
+    ├── Body (Sprite2D)
+    ├── Head (Sprite2D)
+    ├── BackArm (Sprite2D)
+    └── FrontArm (Sprite2D)
 ```
 
-The `PoseRoot` is important: facing and optional height scaling happen on `VisualRoot`, while anticipation and landing squash/stretch happen on `PoseRoot`. This prevents those transforms from overwriting one another. The sprite layers and shadow are optional references; keep the node names or update the exported NodePaths in the Inspector.
+Assign the script to `VisualRoot`. The exported NodePaths default to the names shown above. Keep the shadow outside `VisualRoot` so mirroring and character animation do not flip or distort it.
 
-## Ground ray setup
+## AnimationPlayer clips
 
-- Make `GroundRay` a child of the physics fighter, not `VisualRoot`.
-- Enable it and set `target_position` downward (for example, `Vector2(0, 900)`).
-- Set its collision mask to match the arena platforms.
-- Position the ray's origin near the fighter's feet/centerline so it can find the platform directly below.
-- Use a soft oval texture for `Shadow`; keep it outside `VisualRoot` so character squash/flip does not distort the shadow.
+Create these clips in the AnimationPlayer. The names can be changed in the Inspector:
 
-## Connect it to the existing controller
+- `idle`: looping breathing or idle motion.
+- `run`: looping run cycle.
+- `rise`: jump ascent pose or short looping air pose.
+- `fall`: falling pose or short looping air pose.
+- `attack`: anticipation, strike, and follow-through.
+- `land`: brief landing squash and recovery.
 
-From the existing fighter controller, get the visual component and forward state. Do not duplicate movement logic:
+Animate the layered sprite properties independently. Useful tracks include each layer's `position`, `rotation`, and `scale`. Use keyframes with eased transitions for anticipation, follow-through, and recovery. Keep the AnimationPlayer's root/node paths relative to `VisualRoot`.
+
+## Controller integration
+
+Forward the existing controller state after movement is resolved. Do not duplicate or replace movement code:
 
 ```gdscript
-@onready var visual_animation: FighterVisualAnimation = $VisualRoot
+@onready var visual_animation: FighterAnimationPlayer = $VisualRoot
 
-func _physics_process(delta: float) -> void:
-    # Keep the existing gravity, input, movement and move_and_slide() code.
-    # After movement has been resolved:
-    visual_animation.set_motion_state(velocity, is_on_floor())
+func _physics_process(_delta: float) -> void:
+    # Keep the existing input, gravity, velocity, and move_and_slide() logic.
+    visual_animation.update_motion(velocity, is_on_floor())
+
     if absf(velocity.x) > 1.0:
         visual_animation.set_facing(signf(velocity.x))
 ```
 
-Call these from the existing combat/landing events:
-- `visual_animation.play_landing()` once when the fighter transitions from airborne to grounded.
-- `visual_animation.play_attack_anticipation()` when an attack starts.
-- `visual_animation.play_attack_follow_through()` after the active attack frames or impact.
-- `visual_animation.recover_from_attack()` when the attack sequence is fully complete.
+Call the event methods from the existing gameplay events:
 
-Do not call `play_landing()` every physics frame while grounded. Detect the airborne-to-grounded transition first.
+```gdscript
+visual_animation.play_attack() # when an attack begins
+visual_animation.play_landing() # once on the airborne-to-grounded transition
+```
 
-## Animation principles
+Do not call `play_landing()` every grounded frame. Detect the landing transition in the controller.
 
-- **Anticipation:** a brief squash/stretch pulse before the attack.
-- **Follow-through:** the front arm overshoots its target, then settles back to its authored rotation.
-- **Recovery:** the pose eases back to its neutral scale and arm rotation.
-- **Arcs:** small torso/head offsets, arm swing, and subtle body tilt communicate idle, run, rise, and fall. Actual jump trajectories remain controlled by physics.
-- **Layering:** separate arm, body, and head sprites allow independent offsets and future frame-by-frame or skeletal animation.
+## Drop shadow shader
 
-## Shadow and depth
+The included `shaders/drop_shadow.gdshader` is a Godot 4 `canvas_item` shader. The script's `apply_drop_shadow_shader()` method creates a ShaderMaterial, loads the shader, and applies the exported color and softness settings to the Shadow Sprite2D.
 
-The raycast finds the actual platform surface below the fighter. The shadow is placed at that world-space contact point, then becomes smaller and more transparent as the fighter rises. Optional height scaling is disabled by default. If enabled, it is a subtle presentation cue on `VisualRoot`; it never changes collision geometry or the fighter's world position.
+Assign a valid texture to the Shadow Sprite2D (a plain white texture is sufficient). The shader uses the sprite's UV rectangle to draw a soft oval and does not sample the texture. Keep the shadow's sprite size wide and shallow for a natural ground contact shape.
 
-This is a visual component and setup guide, not a finished character animation set. Tune sprite pivots, offsets, ray length, and animation values against the actual character artwork and arena. The current repository does not yet contain a fighter scene/controller to wire these calls into, so integration must happen when those gameplay files are added.
+The shader is compatible with Godot 4's CanvasItem rendering path. It does not require a custom renderer or 3D lighting. The optional `set_shadow_height()` helper fades and shrinks the shadow as the character rises; a ground-ray or controller should supply the height and position.
+
+## Important project boundary
+
+This is a visual component only. Physics, collision geometry, hitboxes, damage, knockback, input, and actual jump trajectories remain controller-owned. The current repository does not yet contain a fighter scene/controller, so the script still needs to be wired into those gameplay files and tested in the Godot editor.
