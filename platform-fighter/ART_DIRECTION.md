@@ -1,3 +1,16 @@
+> **Direction update (2026-12-28):** This project is now a **2.5D platform fighter with stylized 3D characters and 3D presentation**, hybrid depth-aware combat, and a side-facing camera. The original 2D sprite direction below is superseded wherever it conflicts with this update. Keep gameplay readable and constrained like a platform fighter; do not turn it into a free-roaming 3D arena fighter. UI is built with responsive 2D Godot Control nodes, with optional 3D backgrounds / character showcases. See [UI_DIRECTION.md](UI_DIRECTION.md) for the current main-menu and character-select direction.
+>
+> ## Current 2.5D production rules
+> - Characters are stylized 3D models with skeletal animation, authored materials, and dimensional lighting.
+> - Stages and presentation may use 3D geometry, layered atmosphere, and controlled perspective.
+> - Combat remains a side-view platform-fighter experience with deliberate, limited depth movement; keep hitboxes and gameplay rules authoritative and readable.
+> - Use PBR-informed materials with a controlled toon / cel-shaded response where appropriate.
+> - Keep visual animation separate from movement, physics, collision, damage, knockback, and hitbox logic.
+> - Design and profile for mobile first; advanced lighting effects must have lower-cost fallbacks.
+> - Do not copy Brawlhalla assets or any other game's characters, UI, logos, or proprietary designs. Use broad quality principles only.
+>
+> ---
+>
 # Platform Fighter - Art Direction
 
 ## Chosen visual identity
