@@ -180,7 +180,7 @@ func _update_shadow_and_height() -> void:
 	var ground_point := ground_ray.get_collision_point()
 	shadow_sprite.global_position = ground_point + shadow_ground_offset
 
-	var height := maxf(0.0, global_position.y - ground_point.y)
+	var height := maxf(0.0, ground_point.y - global_position.y)
 	var height_ratio := clampf(height / 500.0, 0.0, 1.0)
 	var shadow_alpha := lerpf(maximum_shadow_alpha, minimum_shadow_alpha, height_ratio)
 	shadow_sprite.modulate.a = shadow_alpha
