@@ -14,11 +14,33 @@ var _move_origin := Vector2.ZERO
 var _move_direction := 0
 var _pressed_actions: Dictionary = {}
 
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = force_visible or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# Clear this control's internal touch bookkeeping when the app is
+	# interrupted. The lifecycle manager also releases the shared InputMap.
+	var lifecycle := get_node_or_null("/root/PlatformLifecycle")
+	if lifecycle != null and lifecycle.has_signal("application_suspended"):
+		lifecycle.application_suspended.connect(_on_application_suspended)
+
 	queue_redraw()
+
+
+func _on_application_suspended() -> void:
+	_touches.clear()
+	_pressed_actions.clear()
+	_move_finger = -1
+	_move_origin = Vector2.ZERO
+	_move_direction = 0
+
+	for action: StringName in ["move_left", "move_right", "jump", "dash", "attack", "heavy_attack", "block", "fast_fall"]:
+		Input.action_release(action)
+
+	queue_redraw()
+
 
 func _input(event: InputEvent) -> void:
 	if not visible:
@@ -30,6 +52,7 @@ func _input(event: InputEvent) -> void:
 			_end_touch(event.index)
 	elif event is InputEventScreenDrag:
 		_update_touch(event.index, event.position)
+
 
 func _begin_touch(index: int, point: Vector2) -> void:
 	var screen := get_viewport_rect().size
@@ -45,9 +68,11 @@ func _begin_touch(index: int, point: Vector2) -> void:
 			_pressed_actions[action] = int(_pressed_actions.get(action, 0)) + 1
 			Input.action_press(action)
 
+
 func _update_touch(index: int, point: Vector2) -> void:
 	if index == _move_finger:
 		_update_move(point)
+
 
 func _end_touch(index: int) -> void:
 	if not _touches.has(index):
@@ -66,6 +91,7 @@ func _end_touch(index: int) -> void:
 	_touches.erase(index)
 	queue_redraw()
 
+
 func _update_move(point: Vector2) -> void:
 	var dx := point.x - _move_origin.x
 	var next_direction := 0
@@ -75,6 +101,7 @@ func _update_move(point: Vector2) -> void:
 		next_direction = 1
 	_set_move_direction(next_direction)
 	queue_redraw()
+
 
 func _set_move_direction(direction: int) -> void:
 	if direction == _move_direction:
@@ -88,6 +115,7 @@ func _set_move_direction(direction: int) -> void:
 		Input.action_press("move_left")
 	elif _move_direction > 0:
 		Input.action_press("move_right")
+
 
 func _button_at(point: Vector2, screen: Vector2) -> String:
 	var jump_center := Vector2(screen.x * 0.73, screen.y * 0.69)
@@ -119,6 +147,7 @@ func _draw() -> void:
 	_draw_button(Vector2(screen.x * 0.89, screen.y * 0.79), 58.0, "LIGHT", Color(0.9, 0.35, 0.35, 0.30))
 	_draw_button(Vector2(screen.x * 0.88, screen.y * 0.57), 46.0, "HEAVY", Color(0.95, 0.62, 0.25, 0.30))
 	_draw_button(Vector2(screen.x * 0.70, screen.y * 0.48), 43.0, "BLOCK", Color(0.25, 0.75, 0.95, 0.28))
+
 
 func _draw_button(center: Vector2, radius: float, label: String, tint: Color) -> void:
 	draw_circle(center, radius, tint)
