@@ -16,6 +16,13 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 - Multitouch mobile overlay for movement, jump, dash, light, heavy and block
 - Initial gamepad mappings for movement, jump, dash, attacks and block
 
+## Mobile application lifecycle
+- `scripts/platform_lifecycle.gd` is registered as the `PlatformLifecycle` autoload.
+- The project requests landscape orientation for handheld devices.
+- When the application is paused or loses focus, gameplay inputs are released and the game tree is paused if it was not already paused.
+- When the application resumes, only a pause introduced by the lifecycle manager is cleared.
+- The mobile touch overlay clears its internal finger/action tracking on suspension to prevent stuck touch inputs.
+
 ## Keyboard controls
 - A / Left Arrow: move left
 - D / Right Arrow: move right
@@ -51,6 +58,10 @@ A 2D anime-inspired platform fighter prototype built with Godot 4.
 Open the `platform-fighter/` folder in Godot 4.
 
 ## Target platforms
-- Mobile-first release target: iOS and Android.
-- Planned console targets: Xbox Series X|S and PlayStation 5.
+- Primary mobile release target: native iOS / App Store.
+- Additional mobile target: Android.
+- Planned console targets: Xbox One, Xbox Series X|S and PlayStation 5, subject to platform approval and porting support.
 - Shared Godot 4 project with touchscreen and gamepad input.
+
+## Testing status
+The lifecycle manager and project settings have been added to the repository, but this change has not yet been run in the Godot editor or tested on a physical iPhone. Verify the project in Godot before treating the mobile lifecycle behavior as validated.
