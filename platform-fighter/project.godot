@@ -6,12 +6,16 @@ config_version=5
 config/name="Platform Fighter"
 run/main_scene="res://scenes/training_stage.tscn"
 
+[autoload]
+PlatformLifecycle="*res://scripts/platform_lifecycle.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
+window/handheld/orientation=1
 
 [input]
 
